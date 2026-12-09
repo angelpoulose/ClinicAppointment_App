@@ -1,0 +1,27 @@
+﻿@model ClinicAppointment_App.Models.loginCls
+
+<form asp-action="loginClick" class="form-horizontal" formaction="Post">
+    <h2>Insert Patient</h2>
+<div class="form-group">
+    <label asp-for="una">Username</label>
+    <input asp-for="una" />
+    <span asp-validation-for="una" class="text-danger"></span>
+</div>
+<!-- password -->
+<div class="form-group">
+    <label asp-for="pw">Password</label>
+    <input asp-for="pw" type="password" />
+    <span asp-validation-for="pw" class="text-danger"></span>
+</div>
+    <div class="form-group">
+        <input type="submit" value="Insert" class="btn btn-primary" />
+    </div>
+</form>
+@{
+    if (TempData["Message"] != null)
+    {
+        <script>
+            alert('@TempData["Message"]');
+        </script>
+    }
+}

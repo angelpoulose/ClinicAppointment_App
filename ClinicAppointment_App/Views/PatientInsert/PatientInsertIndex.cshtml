@@ -1,0 +1,84 @@
+﻿@model ClinicAppointment_App.Models.Patient
+
+<form asp-action="PatientInsertClick" class="form-horizontal" formaction="Post" >
+    <h2>Insert Patient</h2>
+    
+    <div class="form-group">
+        <strong><label class="control-label text-danger">Name:</label></strong>
+        <input asp-for="Patient_FullName"  required />
+    </div>
+    <div class="form-group">
+        <strong><label class="control-label text-danger">Age::</label></strong>
+        <input asp-for="Patient_age" type="number" min="18" max="50" required />
+    </div>
+    <div class="form-group">
+        <label asp-for="Patient_Phone">Phone Number</label>
+        <input asp-for="Patient_Phone"
+               type="tel"
+               pattern="[0-9]{10}"
+               maxlength="10"
+               minlength="10"
+               required
+               title="Enter a valid 10-digit phone number" />
+        <span asp-validation-for="Patient_Phone" class="text-danger"></span>
+    </div>
+    <!-- Email -->
+    <div class="form-group">
+        <label asp-for="Patient_Email">Email</label>
+        <input asp-for="Patient_Email"
+               type="email"
+               maxlength="150"
+               required
+               title="Enter a valid email address" />
+        <span asp-validation-for="Patient_Email" class="text-danger"></span>
+    </div>
+    <div>
+        <label>Date Of Birth:</label>
+    </div>
+    <div>
+        @Html.TextBoxFor(m => m.Patient_DOB, new { type = "date" })
+    </div>
+    <!-- gender -->
+    <div class="form-group">
+        <strong><label class="control-label text-danger">Gender:</label></strong>
+        <input type="radio" asp-for="Patient_Gender" value="Male" />
+        <label>Male</label>
+        <input type="radio" asp-for="Patient_Gender" value="Female" />
+        <label>Female</label>
+    </div>
+    <!-- Address -->
+    <div class="form-group">
+        <label asp-for="Patient_Address">Address</label>
+        <textarea asp-for="Patient_Address"
+                  rows="3"
+                  maxlength="500"></textarea>
+        <span asp-validation-for="Patient_Address" class="text-danger"></span>
+    </div>
+    <!-- username -->
+    <div class="form-group">
+        <label asp-for="una">Username</label>
+        <input asp-for="una" required />
+    </div>
+    <!-- password -->
+    <div class="form-group">
+        <label asp-for="pw">Password</label>
+        <input asp-for="pw" type="password" required />
+    </div>
+    <!-- confirm password -->
+    <div class="form-group">
+        <label asp-for="confirm_pw">Confirm Password</label>
+        <input asp-for="confirm_pw" type="password" />
+        <span asp-validation-for="confirm_pw" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <input type="submit" value="Insert" class="btn btn-primary" />
+    </div>
+    </form>
+@{
+    if (TempData["Message"] != null)
+    {
+        <script>
+            alert('@TempData["Message"]');
+        </script>
+    }
+}
