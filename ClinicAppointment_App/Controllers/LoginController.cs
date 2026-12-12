@@ -23,6 +23,7 @@ namespace ClinicAppointment_App.Controllers
                         HttpContext.Session.SetInt32("reg_id", reg_id);
                         //TempData["Message"] = "login successfull";
                         string log_type = dbobj.Getlog_type(reg_id);
+                        HttpContext.Session.SetString("log_type", log_type);
                         if (log_type == "Doctor")
                         {
                             return RedirectToAction("DoctorHomeIndex", "DoctorHome");
