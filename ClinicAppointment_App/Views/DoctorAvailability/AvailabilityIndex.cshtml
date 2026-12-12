@@ -1,0 +1,124 @@
+﻿@model ClinicAppointment_App.Models.DoctorAvailability
+@{
+    string[] dayNames = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    int[] dayOrder = { 1, 2, 3, 4, 5, 6, 0 };   // show Monday first, Sunday last
+}
+
+<h2>My Availability</h2>
+<p>Set your weekly working hours and time off. Appointment slots are generated from these blocks.</p>
+
+<!-- weekly hours -->
+<h4>Weekly hours</h4>
+<table class="table">
+    @foreach (int d in dayOrder)
+    {
+        var blocks = Model.Schedules!.Where(s => s.DayOfWeek == d).ToList();
+        int slots = blocks.Where(b => b.SlotMinutes > 0)
+        .Sum(b => (int)((b.EndTime - b.StartTime).TotalMinutes / b.SlotMinutes));
+        <tr>
+            <td><strong>@dayNames[d]</strong></td>
+            <td>
+                @if (blocks.Count == 0)
+                {
+                    <span class="text-muted">Day off</span>
+                }
+                @foreach (var b in blocks)
+                {
+                    <form asp-action="RemoveBlock" method="post" style="display:inline">
+                        <input type="hidden" name="Schedule_Id" value="@b.Schedule_Id" />
+                        <span class="badge bg-success">
+                            @b.StartTime.ToString(@"hh\:mm") - @b.EndTime.ToString(@"hh\:mm") (@b.SlotMinutes min)
+                        </span>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">x</button>
+                    </form>
+                }
+            </td>
+            <td class="text-muted">@slots slots/day</td>
+        </tr>
+    }
+</table>
+
+<!-- add working block -->
+<h5>Add working hours</h5>
+<form asp-action="AddBlock" method="post" class="form-horizontal">
+    <div class="form-group">
+        <label>Day</label>
+        <select name="DayOfWeek">
+            @foreach (int d in dayOrder)
+            {
+                <option value="@d">@dayNames[d]</option>
+            }
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Start time</label>
+        <input type="time" name="StartTime" required />
+    </div>
+    <div class="form-group">
+        <label>End time</label>
+        <input type="time" name="EndTime" required />
+    </div>
+    <div class="form-group">
+        <label>Slot length (minutes)</label>
+        <input type="number" name="SlotMinutes" value="30" min="5" max="120" required />
+    </div>
+    <div class="form-group">
+        <input type="submit" value="Add block" class="btn btn-primary" />
+    </div>
+    <p class="text-muted">Tip: add two blocks in one day to create a lunch break.</p>
+</form>
+
+<hr />
+
+<!-- time off -->
+<h4>Time off</h4>
+@if (Model.TimeOffs == null || Model.TimeOffs.Count == 0)
+{
+    <p class="text-muted">No time off added.</p>
+}
+else
+{
+    <table class="table">
+        @foreach (var t in Model.TimeOffs)
+        {
+            <tr>
+                <td>@t.StartDate.ToString("dd MMM yyyy") - @t.EndDate.ToString("dd MMM yyyy")</td>
+                <td>@t.Reason</td>
+                <td>
+                    <form asp-action="RemoveTimeOff" method="post">
+                        <input type="hidden" name="TimeOff_Id" value="@t.TimeOff_Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+}
+
+<h5>Add time off</h5>
+<form asp-action="AddTimeOff" method="post" class="form-horizontal">
+    <div class="form-group">
+        <label>From date</label>
+        <input type="date" name="StartDate" required />
+    </div>
+    <div class="form-group">
+        <label>To date</label>
+        <input type="date" name="EndDate" required />
+    </div>
+    <div class="form-group">
+        <label>Reason (optional)</label>
+        <input type="text" name="Reason" maxlength="200" />
+    </div>
+    <div class="form-group">
+        <input type="submit" value="Add time off" class="btn btn-primary" />
+    </div>
+</form>
+
+@{
+    if (TempData["Message"] != null)
+    {
+        <script>
+            alert('@TempData["Message"]');
+        </script>
+    }
+}
